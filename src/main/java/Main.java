@@ -32,22 +32,13 @@ public class Main {
                         System.out.print("Enter Employee ID: ");
                         String searchId = sc.nextLine();
 
-                        String sql = "SELECT * FROM employees WHERE id = ?";
-                        PreparedStatement pstmt = conn.prepareStatement(sql);
-                        //The ? in the sql gets replaced with SearchId safely
-                        pstmt.setString(1, searchId);
-
-                        ResultSet rs = pstmt.executeQuery();
-
-                        if (rs.next()) {
-                            System.out.println("--- Employee Found ---");
-                            System.out.println("ID: " + rs.getString("id"));
-                            System.out.println("Name: " + rs.getString("first_name") + " " + rs.getString("last_name"));
-                            System.out.println("Dept: " + rs.getString("department"));
-                            System.out.println("Status: " + rs.getString("emp_type"));
-                            System.out.println("Monthly Salary: $" + rs.getDouble("base_salary"));
-                        } else {
-                            System.out.println("No Employee Found With SearchID Of: " + searchId);
+                        try {
+                            // We just call the DAO method and print the String it gives back
+                            String info = dao.searchEmployeeById(searchId);
+                            System.out.println("\n--- Search Result ---");
+                            System.out.println(info);
+                        } catch (SQLException e) {
+                            System.out.println("Error searching for employee: " + e.getMessage());
                         }
                         break;
 

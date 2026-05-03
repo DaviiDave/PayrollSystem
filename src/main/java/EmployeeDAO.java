@@ -1,7 +1,4 @@
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.sql.*;
 
 
 public class EmployeeDAO {
@@ -77,6 +74,25 @@ public class EmployeeDAO {
             // If it deleted 1 row, it returns true. If ID didn't exist, it returns false.
             return pstmt.executeUpdate() > 0;
         }
+    }
+    public String searchEmployeeById(String id) throws SQLException {
+        String sql = "SELECT * FROM employees WHERE id = ?";
+        try (Connection conn = DriverManager.getConnection(url, user, password);
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    // Return a formatted string for the GUI to display
+                    return String.format("Name: %s %s | Dept: %s | Salary: $%.2f",
+                            rs.getString("first_name"),
+                            rs.getString("last_name"),
+                            rs.getString("department"),
+                            rs.getDouble("base_salary"));
+                }
+            }
+        }
+        return "Employee not found.";
     }
         }
 
